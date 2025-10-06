@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ColorDoku — Color Sudoku Puzzle</title>
+  <meta name="description" content="ColorDoku is a minimalist, relaxing color-based Sudoku. No ads, no tracking. Available soon on the App Store." />
+  <meta name="theme-color" content="#111111" />
+  <style>
+    :root{
+      --bg: #0f0f10;
+      --card: #151518;
+      --text: #ffffff;
+      --muted: #b5b7c0;
+      --accent: #7c5cff;
+      --accent-2:#23d3ac;
+      --ring: rgba(124,92,255,.3);
+      --shadow: 0 10px 30px rgba(0,0,0,.4);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg: #fffdf8;
+        --card:#ffffff;
+        --text:#0d0d0d;
+        --muted:#4b4d57;
+        --accent:#5b4bff;
+        --accent-2:#1ebd97;
+        --ring: rgba(91,75,255,.18);
+        --shadow: 0 8px 24px rgba(17,17,17,.08);
+      }
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    .hero{
+      position:relative;
+      border-radius:calc(var(--radius) + 6px);
+      padding:64px 24px;
+      background:
+        radial-gradient(1200px 600px at 90% -10%, rgba(124,92,255,.25), transparent 60%),
+        radial-gradient(800px 400px at -10% 10%, rgba(35,211,172,.18), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      overflow:hidden; box-shadow: var(--shadow);
+    }
+    .badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
+    @media (prefers-color-scheme: light){ .badge{background:#f6f6ff;border-color:#ececff} }
+    .title{font-size: clamp(32px, 4.5vw, 56px); line-height:1.1; margin:14px 0 10px}
+    .subtitle{color:var(--muted); font-size: clamp(16px, 2.2vw, 20px); margin:0 0 24px}
+    .cta{display:flex; gap:14px; flex-wrap:wrap}
+    .button{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:12px 18px;border-radius:12px;border:1px solid transparent;
+      background:var(--accent); color:white; font-weight:600; letter-spacing:.2px;
+      box-shadow:0 10px 20px var(--ring);
+      transition:.2s transform ease, .2s box-shadow ease;
+    }
+    .button:hover{transform:translateY(-1px); box-shadow:0 16px 30px var(--ring)}
+    .button--ghost{background:transparent;color:var(--text);border-color:rgba(255,255,255,.15)}
+    @media (prefers-color-scheme: light){ .button--ghost{border-color:#dedfe6} }
+    .grid{display:grid; gap:18px; margin-top:28px}
+    @media(min-width:800px){ .grid{grid-template-columns:1.2fr .8fr; align-items:center} }
+    .phone{
+      border-radius:28px; background:var(--card); padding:18px; border:1px solid rgba(255,255,255,.06);
+      aspect-ratio: 9 / 19.5; position:relative; overflow:hidden; box-shadow: var(--shadow);
+    }
+    @media (prefers-color-scheme: light){ .phone{border-color:#ececec} }
+    .phone__screen{
+      position:absolute; inset:18px; border-radius:24px; background:
+        linear-gradient(135deg, #2b2b31, #1c1c21);
+      border: 1px solid rgba(255,255,255,.05);
+      display:grid; place-items:center; color:#f3f3f6;
+      text-align:center; padding:20px;
+    }
+    @media (prefers-color-scheme: light){
+      .phone__screen{ background: linear-gradient(135deg,#ffffff,#f4f5ff); color:#1b1b1f; }
+    }
+    .dots{display:grid;grid-template-columns:repeat(9,1fr); gap:6px; width:min(92%,420px)}
+    .dot{width:100%; aspect-ratio:1/1; border-radius:8px; opacity:.95}
+    .dot:nth-child(1){background:#ff6b6b}.dot:nth-child(2){background:#ffd166}.dot:nth-child(3){background:#06d6a0}
+    .dot:nth-child(4){background:#118ab2}.dot:nth-child(5){background:#7c5cff}.dot:nth-child(6){background:#ef476f}
+    .dot:nth-child(7){background:#f78c6b}.dot:nth-child(8){background:#4cc9f0}.dot:nth-child(9){background:#a1c181}
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow)}
+    @media (prefers-color-scheme: light){ .card{border-color:#ececec} }
+    .features{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px}
+    .feature h3{margin:0 0 8px; font-size:18px}
+    .muted{color:var(--muted)}
+    .section{margin:44px 0}
+    .section h2{margin:0 0 14px; font-size:24px}
+    .screens{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px}
+    .skeleton{border:1px dashed rgba(255,255,255,.2); border-radius:16px; aspect-ratio: 9/19.5; display:grid; place-items:center; color:var(--muted)}
+    @media (prefers-color-scheme: light){ .skeleton{border-color:#d9dbe6} }
+    footer{margin:40px 0 10px; color:var(--muted); font-size:14px}
+    .pill{display:inline-flex; gap:8px; align-items:center; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08)}
+    @media (prefers-color-scheme: light){ .pill{background:#f6f7fb; border-color:#ececf6} }
+    .split{display:grid; gap:16px}
+    @media(min-width:900px){ .split{grid-template-columns:1fr 1fr} }
+    .list{margin:0; padding-left:18px}
+    .list li{margin:6px 0}
+    .hr{height:1px; background:rgba(255,255,255,.08); margin:24px 0}
+    @media (prefers-color-scheme: light){ .hr{background:#ececf1} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">🧩 Minimal • No ads • No tracking</span>
+      <h1 class="title">ColorDoku</h1>
+      <p class="subtitle">A calming, color-based Sudoku. Clean design, smart hints, and multiple modes — all without ads or tracking.</p>
+      <div class="grid">
+        <div class="cta">
+          <!-- Podmień href na link do App Store gdy będzie dostępny -->
+          <a class="button" href="#" aria-label="App Store (coming soon)">Download on the App&nbsp;Store</a>
+          <a class="button button--ghost" href="#privacy">Privacy Policy</a>
+          <a class="button button--ghost" href="#support">Support</a>
+        </div>
+        <div class="phone">
+          <div class="phone__screen">
+            <div class="dots">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>Why you’ll love it</h2>
+      <div class="features">
+        <div class="card feature">
+          <h3>🎨 Colors, not numbers</h3>
+          <p class="muted">A fresh twist on Sudoku — intuitive and relaxing.</p>
+        </div>
+        <div class="card feature">
+          <h3>🧠 Smart modes</h3>
+          <p class="muted">Zen, Ninja, Master, Daily — choose your vibe and challenge.</p>
+        </div>
+        <div class="card feature">
+          <h3>✨ Premium (optional)</h3>
+          <p class="muted">Extra modes & palettes. No paywalls, just nice upgrades.</p>
+        </div>
+        <div class="card feature">
+          <h3>🔒 Private by design</h3>
+          <p class="muted">No analytics, no tracking, no ads. Works offline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Screenshots</h2>
+      <div class="screens">
+        <div class="skeleton">Screenshot 1</div>
+        <div class="skeleton">Screenshot 2</div>
+        <div class="skeleton">Screenshot 3</div>
+      </div>
+      <p class="muted" style="margin-top:8px">Tip: podmień „Screenshot #” na prawdziwe obrazy (JPG/PNG) z symulatora iPhone, zostawiając te same proporcje.</p>
+    </section>
+
+    <div class="hr"></div>
+
+    <section id="privacy" class="section split">
+      <div class="card">
+        <h2>Privacy Policy</h2>
+        <p><strong>Effective date:</strong> October 2025</p>
+        <p>ColorDoku does not collect, store, or share personal data. The game runs offline and does not include ads or analytics.</p>
+        <ul class="list">
+          <li><strong>Tracking:</strong> none</li>
+          <li><strong>Data collection:</strong> none</li>
+          <li><strong>Third-party SDKs:</strong> none</li>
+        </ul>
+        <p class="muted">This site serves as the official privacy notice for App Store review.</p>
+      </div>
+
+      <div id="support" class="card">
+        <h2>Support</h2>
+        <p>Need help or want to share feedback?</p>
+        <p class="pill">📧 <a href="mailto:tup.apps.contact@gmail.com">tup.apps.contact@gmail.com</a></p>
+        <p class="muted">We aim to respond within a few business days.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="hr"></div>
+      <p>© <span id="year"></span> ColorDoku • Built with ❤️ by TUP</p>
+    </footer>
+  </div>
+
+  <script>
+    // aktualny rok w stopce
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
